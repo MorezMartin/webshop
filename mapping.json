@@ -1,0 +1,468 @@
+{
+  "chantier": "patches-webshop",
+  "repo": "MorezMartin/webshop",
+  "branche_forge": "forge/patches-webshop",
+  "branche_build": "version-16",
+  "sha_base": "254545ebb290bd8d8c49a707adcaeefb6241797b",
+  "criteria": ".gate/criteria-patches-webshop.md",
+  "criteria_sha256": "3fba0b993bf0e2bd82ff2cc31d85e8e0d70d6568f6d647749877bdc081bb186c",
+  "doctrine": ".gate/criteria-patches-erpnext.md",
+  "reference_patchs": "/opt/data/profiles/athena/cache/scratch/k8s-merge-79d/frappe/image/ (lecture seule)",
+  "ordre_application": "ordre du Dockerfile compagnon (lignes exec /opt/patches)",
+  "patchs_retenus": [
+    "checkout_billing_address_fix.py",
+    "webshop_delivery_date_fix.py",
+    "webshop_place_order_fix.py"
+  ],
+  "counts": {
+    "autre_paquet": 36,
+    "reporte_arbitre": 1,
+    "retenu": 3,
+    "non_importable": 2
+  },
+  "patchs": {
+    "account_menu_dropdown_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/templates/includes/navbar/navbar_login.html",
+        "apps/frappe/frappe/website/doctype/website_settings/website_settings.py",
+        "apps/frappe/frappe/www/logout.html"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe)"
+    },
+    "calendar_like_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext) ; chemin en argv[1] ; Dockerfile l.292 : erpnext/erpnext/selling/doctype/sales_order/sales_order.py"
+    },
+    "cart_delivery_label_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/public/scss/website/index.scss",
+        "apps/webshop/webshop/templates/pages/cart.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe) ; SEUL fichier ecrit : apps/frappe/frappe/public/scss/website/index.scss (WEBSITE_INDEX). apps/webshop/webshop/templates/pages/cart.js n'apparait que dans la docstring : c'est l'ORIGINE du libelle « delivery_date » constate, pas une cible d'ecriture. Cible materielle apps/frappe/ -> paquet frappe, hors perimetre webshop malgre le sujet panier"
+    },
+    "checkout_address_return_fix.py": {
+      "cible": [
+        "frappe",
+        "webshop"
+      ],
+      "statut": "reporte_arbitre",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/public/js/frappe/web_form/web_form.js",
+        "apps/frappe/frappe/website/doctype/web_form/web_form.py",
+        "apps/webshop/webshop/templates/includes/cart/address_card.html",
+        "apps/webshop/webshop/templates/includes/cart/address_picker_card.html",
+        "apps/webshop/webshop/templates/includes/cart/cart_address.html",
+        "apps/webshop/webshop/templates/pages/cart.js",
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py"
+      ],
+      "raison": "patcher INDIVISIBLE multi-apps : ecrit a la fois sous apps/frappe/ et apps/webshop/ (apps/frappe/frappe/public/js/frappe/web_form/web_form.js, apps/frappe/frappe/website/doctype/web_form/web_form.py, apps/webshop/webshop/templates/includes/cart/address_card.html, apps/webshop/webshop/templates/includes/cart/address_picker_card.html, apps/webshop/webshop/templates/includes/cart/cart_address.html, apps/webshop/webshop/templates/pages/cart.js, apps/webshop/webshop/webshop/shopping_cart/cart.py). Le paquet webshop ne peut pas l'importer sans empieter sur le paquet frappe ; import reporte a l'arbitre architecte."
+    },
+    "checkout_billing_address_fix.py": {
+      "cible": [
+        "webshop"
+      ],
+      "statut": "retenu",
+      "fichiers_cibles": [
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py"
+      ],
+      "raison": "cible(s) exclusivement sous apps/webshop/ : apps/webshop/webshop/webshop/shopping_cart/cart.py"
+    },
+    "contact_crm_dynamic_link_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/api/contact.py",
+        "apps/crm/crm/hooks.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_bulk_delete_feedback_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/api/doc.py",
+        "apps/crm/frontend/src/components/BulkDeleteLinkedDocModal.vue",
+        "apps/crm/frontend/src/components/DeleteLinkedDocModal.vue"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_deal_lead_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/fcrm/doctype/crm_deal/crm_deal.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_deal_unlink_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/deal_unlink.py",
+        "apps/crm/crm/hooks.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_lead_email_deal_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/utils/__init__.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_org_hierarchy_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/permissions/org_hierarchy.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_spam_chain_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/deal_spam.py",
+        "apps/crm/crm/hooks.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "crm_unlink_api_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/api/doc.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "guest_cookie_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/auth.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe)"
+    },
+    "item_tax_map_v15_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/stock/get_item_details.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "link_title_fallback_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/desk/search.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe)"
+    },
+    "mail_locale_fix.py": {
+      "cible": [
+        "mail"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [],
+      "raison": "cible hors apps/webshop/ (app(s) mail) ; chemin en argv[1] ; Dockerfile l.245 : mail/mail/stalwart/account.py"
+    },
+    "open_count_perm_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/desk/notifications.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe)"
+    },
+    "party_name_not_wiped_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/public/js/utils/party.js",
+        "apps/erpnext/erpnext/selling/doctype/quotation/quotation.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "party_name_query_reset_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/selling/doctype/quotation/quotation.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "payment_request_email_portal_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/.../payment_request.py",
+        "apps/erpnext/erpnext/accounts/doctype/payment_request/payment_request.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "payment_request_portal_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/accounts/doctype/payment_request/payment_request.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "payment_request_subs_portal_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/accounts/doctype/payment_request/payment_request.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "payment_terms_cf_france_fix.py": {
+      "cible": [
+        "erpnext_france"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext_france/erpnext_france/fixtures/custom_field.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext_france)"
+    },
+    "payment_terms_delivery_fix.py": {
+      "cible": [
+        "erpnext",
+        "erpnext_france"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/accounts/doctype/payment_schedule/payment_schedule.js",
+        "apps/erpnext/erpnext/accounts/doctype/payment_term/payment_term.js",
+        "apps/erpnext/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.js",
+        "apps/erpnext/erpnext/controllers/accounts_controller.py",
+        "apps/erpnext_france/erpnext_france/controllers/party.py",
+        "apps/erpnext_france/erpnext_france/public/js/purchase_invoice.js",
+        "apps/erpnext_france/erpnext_france/public/js/quotation.js",
+        "apps/erpnext_france/erpnext_france/public/js/sales_invoice.js",
+        "apps/erpnext_france/erpnext_france/public/js/sales_order.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext, erpnext_france)"
+    },
+    "perm_cond_parens_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/desk/reportview.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe)"
+    },
+    "quotation_party_name_fix.py": {
+      "cible": [],
+      "statut": "non_importable",
+      "fichiers_cibles": [],
+      "raison": "n'ecrit aucun fichier de depot : installe un Client Script en base (dt=Quotation), au build valide seulement le JS"
+    },
+    "quotation_url_encode_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/fcrm/doctype/erpnext_crm_settings/erpnext_crm_settings.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "quotation_url_order_fix.py": {
+      "cible": [
+        "crm"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/crm/crm/fcrm/doctype/erpnext_crm_settings/erpnext_crm_settings.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) crm)"
+    },
+    "sales_order_hr_sort_fix.py": {
+      "cible": [
+        "hrms"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/hrms/hrms/hr/report/sales_order_hr/sales_order_hr.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) hrms)"
+    },
+    "search_link_perm_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/client.py",
+        "apps/frappe/frappe/desk/search.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe)"
+    },
+    "session_expired_fix.py": {
+      "cible": [
+        "frappe"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [],
+      "raison": "cible hors apps/webshop/ (app(s) frappe) ; chemin en argv[1] ; Dockerfile l.296 : frappe/frappe/public/js/frappe/request.js"
+    },
+    "shipping_address_free_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/controllers/accounts_controller.py",
+        "apps/erpnext/erpnext/public/js/queries.js",
+        "apps/erpnext/erpnext/public/js/utils/sales_common.js",
+        "apps/erpnext/erpnext/selling/doctype/quotation/quotation.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "so_timesheet_sort_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/selling/doctype/sales_order_timesheet_detail/sales_order_timesheet_detail.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "stripe_checkout_swap_fix.py": {
+      "cible": [
+        "payments"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/payments/payments/templates/pages/stripe_checkout.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) payments)"
+    },
+    "suite_homepage_fix.py": {
+      "cible": [],
+      "statut": "non_importable",
+      "fichiers_cibles": [],
+      "raison": "aucun fichier de depot cible"
+    },
+    "suite_website_user_guard_fix.py": {
+      "cible": [
+        "frappe",
+        "suite"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/frappe/frappe/apps.py",
+        "apps/suite/suite/api/account.py",
+        "apps/suite/suite/hooks.py",
+        "apps/suite/suite/suite_core/desk_access.py",
+        "apps/suite/suite/www/suite.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) frappe, suite)"
+    },
+    "timesheet_location_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/projects/doctype/timesheet/timesheet.js",
+        "apps/erpnext/erpnext/projects/doctype/timesheet_detail/timesheet_detail.js"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "uom_star_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/templates/print_formats/includes/item_table_qty.html"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    },
+    "webshop_delivery_date_fix.py": {
+      "cible": [
+        "webshop"
+      ],
+      "statut": "retenu",
+      "fichiers_cibles": [
+        "apps/webshop/webshop/templates/pages/cart.js",
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py"
+      ],
+      "raison": "cible(s) exclusivement sous apps/webshop/ : apps/webshop/webshop/templates/pages/cart.js, apps/webshop/webshop/webshop/shopping_cart/cart.py"
+    },
+    "webshop_place_order_fix.py": {
+      "cible": [
+        "webshop"
+      ],
+      "statut": "retenu",
+      "fichiers_cibles": [
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py"
+      ],
+      "raison": "cible(s) exclusivement sous apps/webshop/ : apps/webshop/webshop/webshop/shopping_cart/cart.py"
+    },
+    "website_party_relink_fix.py": {
+      "cible": [
+        "erpnext"
+      ],
+      "statut": "autre_paquet",
+      "fichiers_cibles": [
+        "apps/erpnext/erpnext/portal/utils.py"
+      ],
+      "raison": "cible hors apps/webshop/ (app(s) erpnext)"
+    }
+  }
+}
