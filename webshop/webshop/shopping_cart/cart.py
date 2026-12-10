@@ -131,6 +131,39 @@ def get_billing_addresses(party=None):
 	]
 
 
+@contextmanager
+def cart_customer_group(customer_group):
+	"""Porte le groupe client du panier pendant la creation du client.
+
+	GATE-WEBSHOP-PLACE-ORDER
+
+	erpnext v16 : `_make_sales_order(source_name, target_doc=None,
+	ignore_permissions=False, args=None)` n'a plus de `customer_group`. Le tiers est
+	resolu par `quotation._make_customer(source_name)`, et un client cree depuis un
+	Lead prend son groupe dans `frappe.db.get_default("Customer Group")`
+	(erpnext/crm/doctype/lead/lead.py::_make_customer). Le defaut global du site
+	etant vide, on y porte `Webshop Settings.default_customer_group` le temps du
+	mapping, puis on restaure la valeur precedente.
+	"""
+	if not customer_group:
+		yield
+		return
+
+	previous = frappe.defaults.get_user_default("Customer Group")
+	if previous == customer_group:
+		yield
+		return
+
+	frappe.defaults.set_user_default("Customer Group", customer_group)
+	try:
+		yield
+	finally:
+		if previous:
+			frappe.defaults.set_user_default("Customer Group", previous)
+		else:
+			frappe.defaults.clear_user_default("Customer Group")
+
+
 @frappe.whitelist()
 def place_order():
 	quotation = _get_cart_quotation()
@@ -157,11 +190,10 @@ def place_order():
 
 	customer_group = cart_settings.default_customer_group
 
-	sales_order = frappe.get_doc(
-		_make_sales_order(
-			quotation.name, customer_group=customer_group, ignore_permissions=True
+	with cart_customer_group(customer_group):
+		sales_order = frappe.get_doc(
+			_make_sales_order(quotation.name, ignore_permissions=True)
 		)
-	)
 	sales_order.payment_schedule = []
 
 	if not cint(cart_settings.allow_items_not_in_stock):
