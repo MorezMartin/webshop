@@ -391,7 +391,15 @@ def update_cart_address(address_type, address_name):
 	elif address_type.lower() == "click_n_collect":
 		quotation.shipping_address_name = address_name
 		quotation.shipping_address = address_display
-		quotation.customer_address = quotation.customer_address or address_name
+		# GATE-CHECKOUT-BILLING-ADDRESS — le lieu de retrait est une adresse
+		# d'ENTREPOT : elle ne doit jamais devenir l'adresse de facturation (le
+		# controleur amont la refuserait au save, donc pendant le remplissage).
+		# A defaut de facturation, on n'autofill qu'avec une adresse DU CLIENT ;
+		# sinon on laisse vide et le client est invite a en creer une.
+		quotation.customer_address = quotation.customer_address or _billing_fallback(
+			get_party()
+		)
+		_drop_foreign_billing_address(quotation)
 		address_template = "templates/includes/cart/address_card_wh.html"
 		addr_obj = address_doc
 		address_doc = { "name": address_doc.name, "title": address_doc.address_title, "display": address_display }
@@ -453,6 +461,63 @@ def decorate_quotation_doc(doc):
 	return doc
 
 
+def _party_address_names(quotation):
+	"""Adresses rattachees au tiers du panier, par Dynamic Link.
+
+	GATE-CHECKOUT-BILLING-ADDRESS
+
+	Meme requete que `accounts_controller.validate_party_address` : c'est la
+	seule liste qui fait foi pour l'adresse de facturation.
+	"""
+	party_type, party = quotation.get("quotation_to"), quotation.get("party_name")
+	if not (party_type and party):
+		return set()
+	return set(
+		frappe.get_all(
+			"Dynamic Link",
+			{"link_doctype": party_type, "link_name": party, "parenttype": "Address"},
+			pluck="parent",
+		)
+	)
+
+
+def _drop_foreign_billing_address(quotation):
+	"""Retire une facturation qui n'appartient pas au tiers du panier.
+
+	GATE-CHECKOUT-BILLING-ADDRESS
+
+	Les paniers click & collect anterieurs a ce correctif portent le lieu de
+	retrait (adresse d'ENTREPOT) dans `customer_address` ; le controleur amont la
+	refuse au moindre save, donc en PLEIN remplissage. On la retire ici, en
+	memoire : une facturation absente est un etat legal du panier, et le controle
+	amont reste l'arbitre au moment de la soumission.
+	"""
+	customer_address = quotation.get("customer_address")
+	if not customer_address:
+		return False
+	if customer_address in _party_address_names(quotation):
+		return False
+	quotation.customer_address = ""
+	quotation.address_display = ""
+	return True
+
+
+def _billing_fallback(party):
+	"""Facturation de secours, prise UNIQUEMENT chez le client.
+
+	GATE-CHECKOUT-BILLING-ADDRESS
+
+	Facturation d'abord, puis n'importe quelle adresse du client ; jamais le lieu
+	de retrait, qui est une adresse d'entrepot et n'appartient pas au tiers.
+	"""
+	billing = [address.get("name") for address in get_billing_addresses(party)]
+	billing = [name for name in billing if name]
+	if billing:
+		return billing[0]
+	addresses = get_address_docs(party=party)
+	return addresses[0].name if addresses else ""
+
+
 def _get_cart_quotation(party=None):
 	"""Return the open Quotation of type "Shopping Cart" or make a new one"""
 	if not party:
@@ -499,6 +564,11 @@ def _get_cart_quotation(party=None):
 		with system_permissions():
 			qdoc.run_method("set_missing_values")
 		apply_cart_settings(party, qdoc)
+
+	# GATE-CHECKOUT-BILLING-ADDRESS — panier anterieur au correctif : le lieu de
+	# retrait a pu y etre enregistre comme facturation. Retire en memoire (aucun
+	# save ici, le loader n'ecrit pas) avant tout rendu ou soumission.
+	_drop_foreign_billing_address(qdoc)
 
 	return qdoc
 
