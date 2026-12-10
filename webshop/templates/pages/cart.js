@@ -253,7 +253,12 @@ $.extend(shopping_cart, {
 			change: function() {
 				// Debounce: le DateTime déclenche change à chaque incrément (slider minutes),
 				// et chaque appel faisait un save concurrence -> "document modifié après ouverture".
+				// GATE-WEBSHOP-DELIVERY-DATE : le controle Datetime rend la date au
+				// format du site (dd/mm/yyyy) ; l'envoyer brut faisait lire 05/12/2026
+				// comme le 12 mai (get_datetime -> dateutil sans dayfirst). Conversion
+				// en format systeme (AAAA-MM-JJ), non ambigu sur le fil.
 				var d_date = this.$input.val();
+				d_date = d_date ? frappe.datetime.user_to_str(d_date) : null;
 				clearTimeout(window.__dd_timer);
 				window.__dd_timer = setTimeout(() => {
 					frappe.call({

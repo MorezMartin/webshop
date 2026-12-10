@@ -214,6 +214,45 @@ def get_delivery_date():
 	d_date = str(quotation.delivery_date) if quotation.delivery_date else None
 	return d_date
 
+def parse_delivery_date(value):
+	"""Lit la date de livraison du panier selon le date_format du site.
+
+	GATE-WEBSHOP-DELIVERY-DATE. `frappe.utils.get_datetime` est fiable en ISO
+	(fromisoformat) mais ambigu en `dd/mm/yyyy` : il delegue a
+	`dateutil.parser.parse()` sans dayfirst et lit « 05/12/2026 » comme le
+	12 mai (mesure live). On applique donc le format du site avant de retomber
+	sur le comportement historique.
+	"""
+	if value is None or value == "":
+		return None
+	if isinstance(value, datetime.datetime):
+		return value
+
+	text = cstr(value).strip()
+	date_format = cstr(frappe.get_system_settings("date_format") or "dd-mm-yyyy").lower()
+
+	# 1. ISO 8601 (format emis par cart.js) : non ambigu
+	iso = text.replace("T", " ")
+	for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+		try:
+			return datetime.datetime.strptime(iso, fmt)
+		except ValueError:
+			pass
+
+	# 2. format du site : dd/... => jour en premier, mm/... => mois en premier
+	day_first = date_format.startswith("dd")
+	order = ("%d", "%m", "%Y") if day_first else ("%m", "%d", "%Y")
+	for sep in ("/", "-", "."):
+		for tail in (" %H:%M:%S", " %H:%M", ""):
+			try:
+				return datetime.datetime.strptime(text, sep.join(order) + tail)
+			except ValueError:
+				pass
+
+	# 3. dernier recours : comportement historique
+	return get_datetime(text)
+
+
 @frappe.whitelist()
 def update_delivery_date(delivery_date=None):
 	quotation = _get_cart_quotation()
@@ -222,11 +261,11 @@ def update_delivery_date(delivery_date=None):
 	if delivery_date == None:
 		d_date = minimum_d_date
 		return d_date
-	if not isinstance(delivery_date, datetime.datetime):
-		d_date = get_datetime(delivery_date)
-	else:
-		d_date = delivery_date
-	if d_date < minimum_d_date:
+	d_date = parse_delivery_date(delivery_date)
+	# GATE-WEBSHOP-DELIVERY-DATE : comparaison par JOUR — le panier ne choisit
+	# pas d'heure (controle date-seul, hide_timezone) ; comparer un 00:00 a un
+	# minimum porteur de l'heure courante rejetait le jour limite (rejet fantome).
+	if d_date.date() < minimum_d_date.date():
 		frappe.throw(_("La date & l'heure de livraison minimales sont {0}").format(format_datetime(minimum_d_date)))
 	else:
 		quotation.delivery_date = d_date
